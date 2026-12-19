@@ -220,6 +220,14 @@ jobs:
           DEFCONFIG: ${{ steps.refs.outputs.defconfig }}
           UNIXNU_ROOT: ${{ github.workspace }}/UniXNU
         run: |
+          if [ -z "$UNIXNU_UNIQUE_CHIP_ID" ]; then
+            export UNIXNU_UNIQUE_CHIP_ID="00000001"
+            echo "UNIXNU_UNIQUE_CHIP_ID=00000001" >> "$GITHUB_ENV"
+          fi
+          if [ -z "$UNIXNU_LAB_PASSWORD" ]; then
+            export UNIXNU_LAB_PASSWORD="password"
+            echo "UNIXNU_LAB_PASSWORD=password" >> "$GITHUB_ENV"
+          fi
           ./unixnu defconfig "$DEFCONFIG" -D ../device --os macos-27
           ./unixnu fetch --os macos-27
           if [ '${{ inputs.root_storage }}' = true ]; then
