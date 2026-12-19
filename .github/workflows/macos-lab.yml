@@ -231,14 +231,21 @@ jobs:
       - name: Build images
         id: build-images
         working-directory: device
+        env:
+          WORK_DIR: ${{ steps.refs.outputs.work_dir }}
         run: |
-          scripts/package.sh \
-            --os macos-27 \
-            --page-size "${{ inputs.page_size }}" \
-            --ram "${{ inputs.ram }}" \
-            --gpu-backend native \
-            --unixnu ../UniXNU \
+          args=(
+            --os macos-27
+            --page-size "${{ inputs.page_size }}"
+            --ram "${{ inputs.ram }}"
+            --gpu-backend native
+            --unixnu ../UniXNU
             --uefi ../uefi-sheng
+          )
+          if [ ! -f "../$WORK_DIR/runtime/data.dbr" ]; then
+            args+=(--init-data)
+          fi
+          scripts/package.sh "${args[@]}"
 
       - name: Build root storage
         if: inputs.root_storage
